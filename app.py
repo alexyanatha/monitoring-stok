@@ -745,6 +745,7 @@ elif page == "forecast":
             [[len(tren_total)]]
         )[0]
 
+
         # ===============================
         # Estimasi range forecast total
         # ===============================
@@ -785,7 +786,29 @@ elif page == "forecast":
     f"**{int(forecast_total)} unit** pada periode berikutnya "
     f"(rentang estimasi {int(lower_total)} – {int(upper_total)} unit)."
 )
+    # =================================================
+    # EVALUASI MODEL (FULL WIDTH, GA MASUK KOLOM)
+    # =================================================
+    st.divider()
+    st.subheader("Evaluasi Model Forecast")
 
+    # Prediksi ke data historis
+    y_pred_total = model_total.predict(X_total)
+
+    from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+    mae = mean_absolute_error(y_total, y_pred_total)
+    rmse = np.sqrt(mean_squared_error(y_total, y_pred_total))
+    mape = np.mean(np.abs((y_total - y_pred_total) / np.where(y_total==0, 1, y_total))) * 100
+
+    # Tampilkan dalam bentuk KPI biar rapi
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("MAE", f"{mae:.2f}")
+    c2.metric("RMSE", f"{rmse:.2f}")
+    c3.metric("MAPE", f"{mape:.2f}%")
+
+    st.caption("Semakin kecil nilai error, semakin baik performa model dalam memprediksi data.")
 
 # =====================================================
 # FALLBACK (AMAN)
